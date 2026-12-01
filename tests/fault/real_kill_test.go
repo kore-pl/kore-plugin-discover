@@ -13,6 +13,10 @@
 //     found=true、running=false，并给出「未检测到 Memcached 宿主进程，且宿主 11211
 //     端口未监听」的可读文案——running 的翻转只能来自真实 comm 扫描，归因干净。
 //
+// 契约关系（task-183 · matrix-retirement ②）：kill 类的协议映射（killContract，
+// helper_test.go）是合成矩阵的映射护栏——只读探测面没有 kill 类执行面错误的真实
+// 协议生产者；本用例承接的是 kill 的物理面：探测目标真被 SIGKILL 且生产视图如实翻转。
+//
 // 门控：默认 `go test` 打印 skip 原因后跳过；真实注入由
 // `KORE_REAL_FAULT=1 go test -count=1 ./tests/fault/...` 单独验收。
 package fault

@@ -12,6 +12,10 @@
 //     该服务的客户端版本留空并显式降级（version_source=unknown），整表不因此报错，
 //     也不把被杀命令的输出伪造成版本号。
 //
+// 契约同源（task-183 · matrix-retirement ②）：整体预算面的协议断言走 timeoutContract
+// （helper_test.go），与合成 timeout cell（timeout_test.go）共用同一份期望——任一侧
+// 改协议码或文案，两侧同红；真实面文案（「探测超时」）在本文件额外硬断言。
+//
 // 门控：默认 `go test` 打印 skip 原因后跳过；真实注入由
 // `KORE_REAL_FAULT=1 go test -count=1 ./tests/fault/...` 单独验收。
 package fault
@@ -69,11 +73,13 @@ func TestRealTimeoutSlowVersionProbeAbortsReadable(t *testing.T) {
 	if outcome.perr == nil {
 		t.Fatalf("整体预算耗尽后 discover.services 未返回错误（结果=%.200s）", outcome.raw)
 	}
-	if outcome.perr.Code != "E_UPSTREAM" {
-		t.Fatalf("错误码=%q，期望 E_UPSTREAM（message=%q）", outcome.perr.Code, outcome.perr.Message)
-	}
+	// 真实样本与合成矩阵同契（task-183）：整体预算超时的协议面走 timeoutContract，
+	// 与合成 timeout cell（timeout_test.go）共用同一份期望——任一侧改码/文案两侧同红。
+	assertFaultContract(t, outcome.perr.Code, outcome.perr.Message, timeoutContract)
+	// 真实面额外硬断言：整体预算耗尽的文案必须是真实面的「探测超时：超出整体预算…」，
+	// 不得被 FaultError 注入路径的「调用超时: …」顶替（负向对照，防分支误判）。
 	if !strings.Contains(outcome.perr.Message, "探测超时") {
-		t.Fatalf("错误信息 %q 未含可读的探测超时文案", outcome.perr.Message)
+		t.Fatalf("错误信息 %q 未含真实整体预算超时文案「探测超时」", outcome.perr.Message)
 	}
 	if elapsed < 3*time.Second {
 		t.Fatalf("调用在 %s 内返回，早于整体预算 3s（超时没有真实发生，归因失真）", elapsed)

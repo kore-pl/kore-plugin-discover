@@ -9,7 +9,9 @@
 //   - timeout：真实慢探测命令被生产 exec 预算（OverallTimeout / CommandTimeout）终止。
 //
 // disk（ENOSPC）与 cgroup 在本仓没有可注入的生产写路径/限额面，不补伪真实用例；
-// 存量模拟注入用例（assertFault 面）与本套件互补，继续由门禁实跑。
+// 存量模拟注入用例（assertFault 面，faultContract 契约同源）与本套件互补，继续由
+// 门禁实跑；两类 cell 保留为 classify() 映射护栏并注明无物理面
+// （task-183 · matrix-retirement ②）。
 //
 // 门控：未开启时 `go test ./tests/fault/...` 只跑模拟注入用例，真实用例打印 skip 原因
 // （含可复现命令）后跳过。skip 不是通过；真实注入由
